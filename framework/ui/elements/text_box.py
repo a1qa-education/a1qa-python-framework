@@ -10,3 +10,8 @@ class TextBox(BaseElement):
 
     def __init__(self, page: Page, locator: Union[Locator, str], name: str):
         super().__init__(page, locator, name, ElementType.TEXT_BOX)
+    def fill(self, text: str) -> None:
+        self.locator.fill(text)
+
+    def press(self, key: str) -> None:
+        self.locator.press(key)
