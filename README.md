@@ -141,3 +141,17 @@ Must contain:
 - Python 3.10+
 - Pytest
 - Playwright
+
+## Current Review Scope
+
+This submission includes:
+- Module 4.1: abstract reporting contract and polymorphic result classes.
+- Capstone Phase 1: legacy code audit documented in PROMPTS.md.
+- Capstone Phase 2: Page Objects, framework wrapper integration,
+  external scenario data, and pytest browser fixtures.
+
+Both legacy scenarios are preserved, and the documented
+Action / Windows / Co-op scenario is included as a separate parameter set.
+
+Phase 3 stabilization and Phase 4 reflection are pending.
+End-to-end reliability has not yet been established.

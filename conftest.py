@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict
 
 import pytest
-from playwright.sync_api import sync_playwright, Playwright
+from playwright.sync_api import sync_playwright
 
 from configs.settings import DEFAULT_CONFIGURATION_FILE, TEST_APP_URL
 from framework.logger import logger
@@ -23,21 +23,21 @@ class SupportedBrowser(Enum):
     WEBKIT = "webkit"
 
 
-def _get_browser(playwright: Playwright, browser_type: SupportedBrowser, headless: bool = False) -> Browser:
-    browser_map = {
-        SupportedBrowser.FIREFOX: playwright.firefox,
-        SupportedBrowser.WEBKIT: playwright.webkit,
-        SupportedBrowser.CHROMIUM: playwright.chromium
-    }
-    browser = browser_map.get(browser_type, playwright.chromium)
-    browser_instance = browser.launch(headless=headless)
-    context = browser_instance.new_context(viewport=DEFAULT_VIEWPORT_SIZE)
-    context.set_default_timeout(Timeouts.WAIT_PAGE_LOAD)
+# def _get_browser(playwright: Playwright, browser_type: SupportedBrowser, headless: bool = False) -> Browser:
+#     browser_map = {
+#         SupportedBrowser.FIREFOX: playwright.firefox,
+#         SupportedBrowser.WEBKIT: playwright.webkit,
+#         SupportedBrowser.CHROMIUM: playwright.chromium
+#     }
+#     browser = browser_map.get(browser_type, playwright.chromium)
+#     browser_instance = browser.launch(headless=headless)
+#     context = browser_instance.new_context(viewport=DEFAULT_VIEWPORT_SIZE)
+#     context.set_default_timeout(Timeouts.WAIT_PAGE_LOAD)
 
-    page = context.new_page()
+#     page = context.new_page()
 
-    custom_browser = Browser(page)
-    return custom_browser
+#     custom_browser = Browser(page)
+#     return custom_browser
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -54,18 +54,53 @@ def pytest_configure():
     logging.info("Test logging successfully configured for test execution.")
 
 
-@pytest.fixture(scope="module")
+# @pytest.fixture(scope="module")
+# def browser(request):
+#     browser_channel = request.config.getoption("--browser")
+#     headless = request.config.getoption("--headless")
+
+#     with sync_playwright() as playwright:
+#         browser_instance = _get_browser(playwright, SupportedBrowser(browser_channel), headless)
+#         yield browser_instance
+
+#         # Close the browser after the test is done
+#         browser_instance.page.close()
+#         browser_instance.page.context.browser.close()
+
+@pytest.fixture(scope="function")
 def browser(request):
     browser_channel = request.config.getoption("--browser")
     headless = request.config.getoption("--headless")
 
     with sync_playwright() as playwright:
-        browser_instance = _get_browser(playwright, SupportedBrowser(browser_channel), headless)
-        yield browser_instance
+        browser_type = getattr(playwright, browser_channel)
+        native_browser = browser_type.launch(headless=headless)
 
-        # Close the browser after the test is done
-        browser_instance.page.close()
-        browser_instance.page.context.browser.close()
+        try:
+            context = native_browser.new_context(
+                viewport=DEFAULT_VIEWPORT_SIZE,
+                locale="en-US",
+            )
+
+            try:
+                context.add_cookies(
+                    [
+                        {
+                            "name": "Steam_Language",
+                            "value": "english",
+                            "url": "https://store.steampowered.com",
+                        }
+                    ]
+                )
+
+                context.set_default_timeout(Timeouts.WAIT_PAGE_LOAD)
+                page = context.new_page()
+
+                yield Browser(page)
+            finally:
+                context.close()
+        finally:
+            native_browser.close()
 
 
 @pytest.fixture(scope="module")

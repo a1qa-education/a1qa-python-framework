@@ -1,0 +1,26 @@
+[
+  {
+    "case_id": "STEAM-TC-001",
+    "query": "Action",
+    "os_value": "win",
+    "player_value": "9",
+    "sort_name": "Lowest Price",
+    "descending": false
+  },
+  {
+    "case_id": "LEGACY-TC-001",
+    "query": "strategy",
+    "os_value": "win",
+    "player_value": "2",
+    "sort_name": "Lowest Price",
+    "descending": false
+  },
+  {
+    "case_id": "STEAM-TC-002",
+    "query": "strategy",
+    "os_value": "mac",
+    "player_value": "1",
+    "sort_name": "Highest Price",
+    "descending": true
+  }
+]
